@@ -48,4 +48,83 @@ body { background: #fff; }
 #calendar { gap: 5px; }
 `;
 document.head.append(style);
+
+const legendBox = document.querySelector('.legend')
+  || document.getElementById('legend');
+
+const legendGrid = document.querySelector('#calendar')
+  || document.querySelector('.calendar')
+  || document.querySelector('.grid');
+
+if (legendBox) {
+  legendBox.innerHTML = '';
+
+  const legendItems = [
+    ['社團活動', '#b48a20'],
+    ['屏東', '#478f57'],
+    ['嘉義', '#4273c4'],
+    ['育樂營', '#8954ba'],
+    ['放假', '#c65d65'],
+    ['學校行程', '#ca813c'],
+    ['待確認', '#85858c']
+  ];
+
+  legendBox.style.cssText = `
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin: 18px 0;
+    padding: 0;
+  `;
+
+  legendItems.forEach(([name, color]) => {
+    const item = document.createElement('span');
+
+    item.style.cssText = `
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #666;
+      background: transparent;
+      font-size: 13px;
+      padding: 0;
+      border: none;
+    `;
+
+    item.innerHTML = `
+      <span style="
+        display:inline-block;
+        width:9px;
+        height:9px;
+        border-radius:50%;
+        background:${color};
+      "></span>${name}
+    `;
+
+    legendBox.appendChild(item);
+  });
+
+  if (legendGrid) legendGrid.after(legendBox);
+}
+
+const extraStyle = document.createElement('style');
+extraStyle.textContent = `
+  button {
+    color: #171717;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .day {
+    color: #171717;
+    border-radius: 8px;
+    background: #f1f1f1;
+  }
+
+  .event {
+    display: block;
+    border-radius: 6px;
+  }
+`;
+document.head.appendChild(extraStyle);
+
 </script></html>
