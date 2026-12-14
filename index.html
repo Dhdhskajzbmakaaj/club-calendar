@@ -164,5 +164,74 @@ calendarStyle.textContent = `
 `;
 
 document.head.appendChild(calendarStyle);
+const v3Style = document.createElement('style');
 
+v3Style.textContent = `
+body {
+  background: #ffffff;
+  color: #171717;
+}
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px 12px;
+}
+
+#calendar {
+  gap: 5px;
+}
+
+.day {
+  background: #f1f1f1 !important;
+  border-radius: 8px !important;
+  border: none !important;
+  min-height: 95px !important;
+  color: #171717 !important;
+}
+
+.day:hover {
+  background: #e7e7e7 !important;
+}
+
+.day .event {
+  display: block !important;
+  width: 100% !important;
+  padding: 5px !important;
+  border-radius: 6px !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  white-space: normal !important;
+}
+
+#calendar .weekday:nth-child(1),
+#calendar .weekday:nth-child(7) {
+  color: #a83e3e;
+}
+
+.event.p { background: #478f57; }
+.event.j { background: #4273c4; }
+.event.c { background: #8954ba; }
+.event.h { background: #c65d65; }
+.event.s { background: #b48a20; }
+.event.a { background: #ca813c; }
+.event.t { background: #85858c; }
+
+@media (max-width: 600px) {
+  main {
+    padding: 12px 8px;
+  }
+
+  .day {
+    min-height: 75px !important;
+  }
+
+  .day .event {
+    font-size: 11px !important;
+    padding: 4px !important;
+  }
+}
+`;
+
+document.head.appendChild(v3Style);
 </script></html>
