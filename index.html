@@ -1,237 +1,225 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>115-2 社團行事曆</title><style> *{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#f7f8fa;color:#182331;margin:0}main{max-width:1000px;margin:auto;padding:24px 12px}h1{font-size:clamp(24px,5vw,38px);margin:8px 0}small{color:#667085}button{font:inherit;cursor:pointer;background:white;border:1px solid #d5dae0;border-radius:6px;padding:8px}nav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:20px 0}#calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.day{min-height:100px;background:white;border:1px solid #e3e6eb;padding:5px;text-align:left;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:4px}.day:hover{border-color:#536b85}.weekday{text-align:center;padding:8px;color:#667085}.event{font-size:12px;padding:4px;border-radius:3px;color:white}.p{background:#237c49}.j{background:#2864b5}.c{background:#8544a6}.h{background:#bd4350}.s{background:#8c6815}.a{background:#a8541b}.t{background:#626975}#legend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#detail,#next{background:white;border-top:2px solid #25384d;padding:16px;margin-top:18px}#agenda li{padding:8px;border-bottom:1px solid #ddd} @media(max-width:500px){.day{min-height:77px;padding:3px}.event{font-size:10px;padding:2px}main{padding:12px 5px}}</style><main><small>2027 / SPRING SEMESTER</small><h1>115-2 社團行事曆</h1><small>2–6 月 · 活動與籌備時程</small><section id="next"></section><nav><button id="prev">‹ 上個月</button><select id="month" aria-label="月份"></select><button id="forward">下個月 ›</button></nav><div id="legend"></div><div id="calendar"></div><section id="detail" aria-live="polite">點選日期查看活動詳情。</section><h2>本月行程</h2><ul id="agenda"></ul><small>暫定活動尚未確認；屏東負責人及返程時間待確認。</small></main><script>
-// 更新此陣列後重新部署，即可沿用原網址。
-const events=[['2/22','開學','a'],...['2/27','2/28','3/1','4/3','4/4','4/5','4/6','4/30','5/1','5/2','5/3','5/14'].map(d=>[d,'放假','h']),['3/3','茶會','s','李驊承'],['3/10','期初大會','s','林祐生'],['3/17','社課','s','林庭鋒'],['3/24','烤肉','s','陳姵瑜'],['3/27','育樂營初步提案（待確認）','t'],['3/31','屏東第一籌','p'],['4/15','統籌考試','a'],['4/16','屏東第二籌','p'],['5/17','育樂營總籌','c'],['4/18','屏東第三籌','p'],['4/21','嘉義第一籌','j'],['4/23','屏東出發','p'],['4/24','屏東服務','p'],['4/28','嘉義第二籌','j'],['5/5','嘉義第三籌','j'],['5/7','嘉義服務','j'],['5/8','嘉義服務','j'],['5/12','社課','s','林庭鋒'],['5/19','育樂營整理行李','c'],['5/21','育樂營出發','c'],['5/22','育樂營','c'],['5/23','育樂營返程','c'],['5/26','社長選舉暨社員大會','s','林祐生'],['6/19','社遊暨幹部訓練','s','李驊承'],['6/20','社遊暨幹部訓練','s','李驊承']];
-const labels={p:'屏東',j:'嘉義',c:'育樂營',h:'放假',s:'社團活動',a:'學校行程',t:'待確認'};const $=id=>document.getElementById(id);const date=e=>new Date(2027,+e[0].split('/')[0]-1,+e[0].split('/')[1]);events.sort((a,b)=>date(a)-date(b));const owner=e=>e[3]||({p:'待確認',j:'總召：皇家又；副召：黃中威',c:'總召：陳姵瑜；副召：老大'}[e[2]]||'未列');const el=(tag,txt,cls)=>{let x=document.createElement(tag);x.textContent=txt;if(cls)x.className=cls;return x};for(let m=2;m<=6;m++){$('month').add(new Option(`2027 年 ${m} 月`,m))}for(const [k,v] of Object.entries(labels))$('legend').append(el('span',v,'event '+k));let now=new Date(),m=now.getFullYear()===2027&&now.getMonth()>=1&&now.getMonth()<=5?now.getMonth()+1:2;function detail(d){let es=events.filter(e=>e[0]===`${m}/${d}`);$('detail').replaceChildren(el('h3',`2027/${m}/${d}`));if(!es.length)$('detail').append(el('p','無安排'));es.forEach(e=>{$('detail').append(el('p',e[1]+((e[2]==='h'||e[1]==='開學')?'':' | 負責人：'+owner(e))))})}function render(){$('month').value=m;$('prev').disabled=m===2;$('forward').disabled=m===6;let cal=$('calendar');cal.replaceChildren();for(let w of '日一二三四五六')cal.append(el('div',w,'weekday'));let off=new Date(2027,m-1,1).getDay();for(let i=0;i<off;i++)cal.append(el('div',''));for(let d=1;d<=new Date(2027,m,0).getDate();d++){let b=el('button',d,'day');b.onclick=()=>detail(d);events.filter(e=>e[0]===`${m}/${d}`).forEach(e=>b.append(el('span',e[1],'event '+e[2])));cal.append(b)}$('agenda').replaceChildren();events.filter(e=>e[0].startsWith(m+'/')).forEach(e=>$('agenda').append(el('li',e[0]+'　'+e[1])));$('detail').textContent='點選日期查看活動詳情。'}$('month').onchange=()=>{m=+$('month').value;render()};$('prev').onclick=()=>{if(m>2)m--;render()};$('forward').onclick=()=>{if(m<6)m++;render()};function countdown(){let parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());let get=k=>+parts.find(p=>p.type===k).value;let today=Date.UTC(get('year'),get('month')-1,get('day'));let day=e=>Date.UTC(2027,+e[0].split('/')[0]-1,+e[0].split('/')[1]);let e=events.find(e=>day(e)>=today&&['s','p','j','c'].includes(e[2]));$('next').textContent=e?`下一次社團活動：${e[0]} ${e[1]}｜${day(e)===today?'今天':`倒數 ${Math.round((day(e)-today)/86400000)} 天`}`:'本學期活動已結束'}render();countdown();setInterval(countdown,60000);
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>115-2 社團行事曆</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: #171717; font: 1rem/1.5 system-ui, "Microsoft JhengHei", sans-serif; }
+    main { max-width: 1000px; margin: auto; padding: 20px 12px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 22px; font-size: clamp(1.55rem, 4vw, 2.5rem); }
+    .panel { padding: 28px; border: 1px solid #eaeaea; border-radius: 28px; }
+    nav { display: flex; gap: 4px; margin-bottom: 22px; }
+    button { color: inherit; font: inherit; border: 0; cursor: pointer; }
+    .month { min-height: 44px; padding: 9px 26px; border-radius: 999px; background: #fff; color: #595959; font-weight: 600; white-space: nowrap; }
+    .month:hover { background: #ededed; }
+    .month[aria-pressed="true"] { background: #222; color: #fff; }
+    button:focus-visible { outline: 2px solid #285793; outline-offset: 2px; }
+    #month-heading { margin-bottom: 12px; font-size: clamp(1.65rem, 4vw, 3rem); }
+    #calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .weekday { text-align: center; padding: 0 0 3px; color: #666; }
+    .weekday.weekend, .day:nth-child(7n + 1) .number, .day:nth-child(7n) .number { color: #a83e3e; }
+    .day { display: flex; flex-direction: column; gap: 4px; min-height: 95px; min-width: 0; padding: 7px; border-radius: 8px; background: #f1f1f1; text-align: left; }
+    .day:hover { background: #e7e7e7; }
+    .day[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #555; }
+    .number { font-weight: 650; }
+    .event { display: block; width: 100%; padding: 5px; border-radius: 6px; background: var(--event-color); color: var(--event-text, #111); font-size: 13px; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+    .p { --event-color: #478f57; }
+    .j { --event-color: #4273c4; --event-text: #fff; }
+    .c { --event-color: #8954ba; --event-text: #fff; }
+    .h { --event-color: #c65d65; }
+    .s { --event-color: #b48a20; }
+    .a { --event-color: #ca813c; }
+    .t { --event-color: #85858c; }
+    #legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0; margin: 14px 0 0; list-style: none; color: #555; }
+    #legend li::before { content: ""; display: inline-block; width: .75em; height: .75em; margin-right: .35em; border-radius: 50%; background: var(--event-color); }
+    #next, #detail { padding: 14px 16px; border-radius: 14px; background: #f6f6f6; }
+    #next { margin-bottom: 16px; font-weight: 600; }
+    #detail { margin-top: 20px; scroll-margin: 12px; }
+    #detail h3 { margin-bottom: 6px; }
+    #detail p { margin-bottom: 6px; }
+    #detail p:last-child { margin-bottom: 0; }
+    .agenda-heading { margin: 24px 0 6px; font-size: 1.25rem; }
+    #agenda { margin: 0 0 12px; padding: 0; list-style: none; }
+    #agenda li { display: flex; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eee; }
+    #agenda time { flex: 0 0 3.2em; color: #555; font-variant-numeric: tabular-nums; }
+    small { color: #555; }
+    @media (max-width: 600px) {
+      main { padding: 12px 8px; }
+      h1 { margin-bottom: 14px; }
+      .panel { padding: 12px 8px; border-radius: 19px; }
+      nav { margin-bottom: 14px; }
+      .month { flex: 1; padding: 8px 0; }
+      #calendar { gap: 3px; }
+      .day { min-height: 75px; padding: 4px 3px; border-radius: 8px; }
+      .event { padding: 4px; font-size: 11px; }
+      #legend { gap: 4px 10px; font-size: .875rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>115-2 完整社團行事曆</h1>
+    <section class="panel" aria-labelledby="month-heading">
+      <nav id="months" aria-label="選擇月份"></nav>
+      <h2 id="month-heading" aria-live="polite"></h2>
+      <div id="next" aria-live="polite"></div>
+      <div id="calendar" aria-labelledby="month-heading"></div>
+      <ul id="legend" aria-label="活動分類"></ul>
+      <section id="detail" aria-live="polite" tabindex="-1">點選日期查看活動詳情。</section>
+      <h3 class="agenda-heading">本月行程</h3>
+      <ul id="agenda"></ul>
+      <small>暫定活動尚未確認。屏東負責人及返程時間待確認。</small>
+    </section>
+  </main>
+  <script>
+    // 活動資料沿用原檔。欄位依序為月／日、名稱、分類與負責人（選填）。
+    const events=[['2/22','開學','a'],...['2/27','2/28','3/1','4/3','4/4','4/5','4/6','4/30','5/1','5/2','5/3','5/14'].map(d=>[d,'放假','h']),
+      ['3/3','茶會','s','李驊承'],
+      ['3/10','期初大會','s','林祐生'],
+      ['3/17','社課','s','林庭鋒'],
+      ['3/24','烤肉','s','陳姵瑜'],
+      ['3/27','育樂營初步提案（待確認）','t'],
+      ['3/31','屏東第一籌','p'],
+      ['4/15','統籌考試','a'],
+      ['4/16','屏東第二籌','p'],
+      ['5/17','育樂營總籌','c'],
+      ['4/18','屏東第三籌','p'],
+      ['4/21','嘉義第一籌','j'],
+      ['4/23','屏東出發','p'],
+      ['4/24','屏東服務','p'],
+      ['4/28','嘉義第二籌','j'],
+      ['5/5','嘉義第三籌','j'],
+      ['5/7','嘉義服務','j'],
+      ['5/8','嘉義服務','j'],
+      ['5/12','社課','s','林庭鋒'],
+      ['5/19','育樂營整理行李','c'],
+      ['5/21','育樂營出發','c'],
+      ['5/22','育樂營','c'],
+      ['5/23','育樂營返程','c'],
+      ['5/26','社長選舉暨社員大會','s','林祐生'],
+      ['6/19','社遊暨幹部訓練','s','李驊承'],
+      ['6/20','社遊暨幹部訓練','s','李驊承']];
 
-const nav = document.querySelector('nav');
-nav.style.justifyContent = 'flex-start';
-nav.style.flexWrap = 'wrap';
+    const year = 2027;
+    const months = [2, 3, 4, 5, 6];
+    const labels = {s: '社團活動', p: '屏東', j: '嘉義', c: '育樂營', h: '放假', a: '學校行程', t: '待確認'};
+    const defaultOwners = {p: '待確認', j: '總召：皇家又；副召：黃鐘威（依會議原文）', c: '總召：陳姵瑜；副召：老大'};
+    const taipeiDate = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit'
+    });
 
-const tabs = document.createElement('div');
-tabs.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    function taipeiToday() {
+      const parts = Object.fromEntries(taipeiDate.formatToParts(new Date()).map(({type, value}) => [type, value]));
+      return {year: Number(parts.year), month: Number(parts.month), day: Number(parts.day)};
+    }
 
-for (let i = 2; i <= 6; i++) {
-  const b = document.createElement('button');
-  b.textContent = i + ' 月';
-  b.style.cssText =
-    'border:0;border-radius:30px;padding:10px 18px';
-  b.onclick = () => {
-    m = i;
+    function dateValue(date) {
+      const [month, day] = date.split('/').map(Number);
+      return Date.UTC(year, month - 1, day);
+    }
+
+    function element(tag, content, className) {
+      const node = document.createElement(tag);
+      node.textContent = content;
+      if (className) node.className = className;
+      return node;
+    }
+
+    const byId = id => document.getElementById(id);
+    const today = taipeiToday();
+    let month = today.year === year && months.includes(today.month) ? today.month : months[0];
+
+    events.sort((a, b) => dateValue(a[0]) - dateValue(b[0]));
+    const monthButtons = months.map(value => {
+      const button = element('button', value + ' 月', 'month');
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        month = value;
+        render();
+      });
+      byId('months').append(button);
+      return button;
+    });
+
+    for (const [category, label] of Object.entries(labels)) {
+      byId('legend').append(element('li', label, category));
+    }
+
+    function showDetails(day, entries, button) {
+      byId('calendar').querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-pressed', 'true');
+      const detail = byId('detail');
+      detail.replaceChildren(element('h3', year + ' 年 ' + month + ' 月 ' + day + ' 日'));
+      if (entries.length === 0) detail.append(element('p', '無安排'));
+      for (const [, name, category, owner] of entries) {
+        detail.append(element('p', name + '｜負責人：' + (owner || defaultOwners[category] || '未列')));
+      }
+      detail.focus();
+    }
+
+    function render() {
+      monthButtons.forEach((button, index) => button.setAttribute('aria-pressed', months[index] === month));
+      byId('month-heading').textContent = year + ' 年 ' + month + ' 月';
+      const calendar = byId('calendar');
+      calendar.replaceChildren();
+      [...'日一二三四五六'].forEach((name, index) => {
+        calendar.append(element('div', name, index === 0 || index === 6 ? 'weekday weekend' : 'weekday'));
+      });
+      const offset = new Date(year, month - 1, 1).getDay();
+      for (let index = 0; index < offset; index++) {
+        const space = element('div', '');
+        space.setAttribute('aria-hidden', 'true');
+        calendar.append(space);
+      }
+      const monthEvents = events.filter(([date]) => date.startsWith(month + '/'));
+      for (let day = 1; day <= new Date(year, month, 0).getDate(); day++) {
+        const entries = monthEvents.filter(([date]) => date === month + '/' + day);
+        const button = element('button', '', 'day');
+        button.type = 'button';
+        const names = entries.map(([, name]) => name);
+        button.setAttribute('aria-label', month + ' 月 ' + day + ' 日' + (names.length ? '，' + names.join('、') : ''));
+        button.setAttribute('aria-pressed', 'false');
+        button.append(element('span', day, 'number'));
+        for (const [, name, category] of entries) {
+          button.append(element('span', name, 'event ' + category));
+        }
+        button.addEventListener('click', () => showDetails(day, entries, button));
+        calendar.append(button);
+      }
+
+      const agenda = byId('agenda');
+      agenda.replaceChildren();
+      for (const [date, name] of monthEvents) {
+        const [m, d] = date.split('/');
+        const time = element('time', date);
+        time.dateTime = [year, m.padStart(2, '0'), d.padStart(2, '0')].join('-');
+        const item = element('li', '');
+        item.append(time, element('span', name));
+        agenda.append(item);
+      }
+      byId('detail').textContent = '點選日期查看活動詳情。';
+    }
+
+    function countdown() {
+      const today = taipeiToday();
+      const midnight = Date.UTC(today.year, today.month - 1, today.day);
+      const event = events.find(([date, , category]) => dateValue(date) >= midnight && ['s', 'p', 'j', 'c'].includes(category));
+      let message = '本學期活動已結束';
+      if (event) {
+        const [date, name] = event;
+        const days = (dateValue(date) - midnight) / 86400000;
+        message = '下一次社團活動：' + date + ' ' + name + '｜' + (days === 0 ? '今天' : '倒數 ' + days + ' 天');
+      }
+      const next = byId('next');
+      if (next.textContent !== message) next.textContent = message;
+    }
+
     render();
-    updateTabs();
-  };
-  tabs.append(b);
-}
-
-function updateTabs() {
-  [...tabs.children].forEach((b, i) => {
-    b.style.background = m === i + 2
-      ? '#eaeaea' : 'transparent';
-    b.style.fontWeight = m === i + 2
-      ? 'bold' : 'normal';
-  });
-}
-
-nav.style.display = 'none';
-nav.after(tabs);
-updateTabs();
-
-const style = document.createElement('style');
-style.textContent = `
-body { background: #fff; }
-.day {
-  background: #f4f4f4;
-  border: none;
-  border-radius: 12px;
-}
-.event { border-radius: 8px; }
-#calendar { gap: 5px; }
-`;
-document.head.append(style);
-
-const legendBox = document.querySelector('.legend')
-  || document.getElementById('legend');
-
-const legendGrid = document.querySelector('#calendar')
-  || document.querySelector('.calendar')
-  || document.querySelector('.grid');
-
-if (legendBox) {
-  legendBox.innerHTML = '';
-
-  const legendItems = [
-    ['社團活動', '#b48a20'],
-    ['屏東', '#478f57'],
-    ['嘉義', '#4273c4'],
-    ['育樂營', '#8954ba'],
-    ['放假', '#c65d65'],
-    ['學校行程', '#ca813c'],
-    ['待確認', '#85858c']
-  ];
-
-  legendBox.style.cssText = `
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 16px;
-    margin: 18px 0;
-    padding: 0;
-  `;
-
-  legendItems.forEach(([name, color]) => {
-    const item = document.createElement('span');
-
-    item.style.cssText = `
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: #666;
-      background: transparent;
-      font-size: 13px;
-      padding: 0;
-      border: none;
-    `;
-
-    item.innerHTML = `
-      <span style="
-        display:inline-block;
-        width:9px;
-        height:9px;
-        border-radius:50%;
-        background:${color};
-      "></span>${name}
-    `;
-
-    legendBox.appendChild(item);
-  });
-
-  if (legendGrid) legendGrid.after(legendBox);
-}
-
-const extraStyle = document.createElement('style');
-extraStyle.textContent = `
-  button {
-    color: #171717;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .day {
-    color: #171717;
-    border-radius: 8px;
-    background: #f1f1f1;
-  }
-
-  .event {
-    display: block;
-    border-radius: 6px;
-  }
-`;
-document.head.appendChild(extraStyle);
-
-const calendarStyle = document.createElement('style');
-
-calendarStyle.textContent = `
-.day {
-  background: #f1f1f1 !important;
-  border-radius: 8px !important;
-  border: none !important;
-  padding: 4px !important;
-  min-height: 68px !important;
-  color: #171717 !important;
-  text-align: left !important;
-}
-
-.day .event,
-.day .tag,
-.day .chip {
-  display: block !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-  border-radius: 7px !important;
-  padding: 4px !important;
-  margin-top: 4px !important;
-  font-size: 12px !important;
-  line-height: 1.5 !important;
-  text-align: left !important;
-  white-space: normal !important;
-  overflow-wrap: anywhere !important;
-}
-
-@media (max-width: 600px) {
-  .day {
-    min-height: 68px !important;
-  }
-}
-`;
-
-document.head.appendChild(calendarStyle);
-const v3Style = document.createElement('style');
-
-v3Style.textContent = `
-body {
-  background: #ffffff;
-  color: #171717;
-}
-
-main {
-  max-width: 1000px;
-  margin: auto;
-  padding: 20px 12px;
-}
-
-#calendar {
-  gap: 5px;
-}
-
-.day {
-  background: #f1f1f1 !important;
-  border-radius: 8px !important;
-  border: none !important;
-  min-height: 95px !important;
-  color: #171717 !important;
-}
-
-.day:hover {
-  background: #e7e7e7 !important;
-}
-
-.day .event {
-  display: block !important;
-  width: 100% !important;
-  padding: 5px !important;
-  border-radius: 6px !important;
-  font-size: 13px !important;
-  line-height: 1.5 !important;
-  white-space: normal !important;
-}
-
-#calendar .weekday:nth-child(1),
-#calendar .weekday:nth-child(7) {
-  color: #a83e3e;
-}
-
-.event.p { background: #478f57; }
-.event.j { background: #4273c4; }
-.event.c { background: #8954ba; }
-.event.h { background: #c65d65; }
-.event.s { background: #b48a20; }
-.event.a { background: #ca813c; }
-.event.t { background: #85858c; }
-
-@media (max-width: 600px) {
-  main {
-    padding: 12px 8px;
-  }
-
-  .day {
-    min-height: 75px !important;
-  }
-
-  .day .event {
-    font-size: 11px !important;
-    padding: 4px !important;
-  }
-}
-`;
-
-document.head.appendChild(v3Style);
-</script></html>
+    countdown();
+    setInterval(countdown, 60000);
+  </script>
+</body>
+</html>
